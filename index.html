@@ -68,7 +68,7 @@ ul.rules{padding-left:18px;color:var(--mut);font-size:15px}.row{display:flex;gap
 <svg viewBox="-100 -100 200 200"><g stroke="#000" stroke-width=".7" fill="none"><path d="M-100 0H-3M3 0H100M0-100V-3M0 3V100"/><path d="M-100 0H-40M40 0H100M0-100V-40" stroke-width="2.2"/><path d="M-3 12h6M-4 24h8M-3 36h6M-4 48h8"/></g><circle r="1" fill="#e3262f"/></svg>
 <span class="rng" id="rng">— m</span></div>
 <svg class="cross" id="cross" viewBox="0 0 26 26" hidden><g stroke="#fff" stroke-width="2" fill="none"><circle cx="13" cy="13" r="3"/></g></svg>
-<div class="hud" id="hud" hidden><div class="obj"><b id="hM"></b><span id="hS"></span></div><div class="stats"><div>Balles<span class="big" id="hA">0</span></div></div></div>
+<div class="hud" id="hud" hidden><div class="obj"><b id="hM"></b><span id="hS"></span></div><div class="stats"><div id="hVbox" hidden>Vie<span class="big" id="hV" style="color:#ff5a5f">♥♥♥</span></div><div>Balles<span class="big" id="hA">0</span></div></div></div>
 <div class="nav" id="nav" hidden><svg viewBox="0 0 30 30"><path d="M15 3l8 22-8-5-8 5z" fill="#ffcb05"/></svg><span id="nD"></span></div>
 <div class="hint" id="hint" hidden></div>
 <div class="vert" id="vert" hidden><button id="bUp" aria-label="Monter">▲<small>MONTER</small></button><button id="bTurbo" aria-label="Turbo">»<small>TURBO</small></button><button id="bDown" aria-label="Descendre">▼<small>DESCENDRE</small></button></div>
@@ -77,7 +77,7 @@ ul.rules{padding-left:18px;color:var(--mut);font-size:15px}.row{display:flex;gap
 <div class="stick" id="stL" hidden><div class="knob"></div><span>BOUGER</span></div><div class="stick" id="stR" hidden><div class="knob"></div><span>VISER</span></div><button class="bigfire" id="bFire2" hidden>TIRER</button>
 <div class="toast" id="toast" hidden></div>
 <div class="cine" id="cine" hidden><i></i><i></i><span>RALENTI</span></div>
-<div class="flash" id="flash"></div>
+<div class="flash" id="flash"></div><div id="hurt" style="position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .5s;background:radial-gradient(ellipse at center,#ff000000 35%,#d1000099 100%)"></div>
 <div class="load" id="load">Chargement de Genève…</div>
 
 <section class="screen on" id="sMenu"><div class="inner">
@@ -85,7 +85,7 @@ ul.rules{padding-left:18px;color:var(--mut);font-size:15px}.row{display:flex;gap
 <h1>Genève Sniper</h1>
 <p class="mut">Des agents d'un réseau d'espionnage se cachent dans la ville. Vole jusqu'au quartier indiqué, pose-toi, sors la lunette et trouve le bon individu dans la foule. Ne touche jamais un passant.</p>
 <button class="duelbtn" id="toDuel"><b>JOUER EN LIGNE</b><span>1 contre 1 ou 2 contre 2 : les chassés se cachent dans la foule, les chasseurs doivent les trouver au sniper</span></button>
-<h2 style="margin:26px 0 4px;font-size:22px">Entraînement</h2><p class="mut" style="font-size:14px;margin:0">Missions en solo pour apprendre à repérer et à tirer.</p>
+<h2 style="margin:26px 0 4px;font-size:22px">Entraînement</h2><p class="mut" style="font-size:14px;margin:0">Prises d'otages en solo. Le preneur d'otage est armé : s'il te repère ou si tu le rates, il te tire dessus.</p>
 <div id="misList" style="margin-top:12px"></div>
 <p class="mut" style="font-size:13px;margin-top:22px"><a href="privacy.html" style="color:#ffcb05">Confidentialité</a> · Jeu de fiction. Relief, lac et photo aérienne : © swisstopo. Bâtiments, rues et arbres du centre-ville : © contributeurs OpenStreetMap (ODbL), données préparées par SebTheCoder12345. Hors du centre, les immeubles sont générés là où la photo montre de la ville.</p>
 </div></section>
@@ -107,7 +107,7 @@ ul.rules{padding-left:18px;color:var(--mut);font-size:15px}.row{display:flex;gap
 <section class="screen" id="sBrief"><div class="inner">
 <div class="kicker" id="bK"></div><h2 id="bT"></h2><p id="bD"></p>
 <div class="dossier"><canvas id="portrait" width="220" height="220"></canvas><div><span class="tag" id="bTag">RECHERCHÉ</span><p style="margin:8px 0 0" id="bSig"></p></div></div>
-<ul class="rules"><li>Joystick à gauche pour avancer, glisse à droite pour regarder. Boutons ▲ ▼ pour monter et descendre, » pour le turbo.</li><li>« Atterrir » pour te poser (sol ou toit), puis « Lunette ».</li><li>Toucher un passant fait échouer la mission.</li></ul>
+<ul class="rules"><li>Joystick à gauche pour avancer, glisse à droite pour regarder. Boutons ▲ ▼ pour monter et descendre, » pour le turbo.</li><li>« Atterrir » pour te poser (sol ou toit), puis « Lunette ».</li><li>Toucher un passant ou l'otage fait échouer la mission.</li><li>Le preneur d'otage est armé. S'il te voit (reste loin, à plus de 90 m) ou si tu le rates, il te tire dessus. Tu as 3 vies.</li></ul>
 <div class="row"><button class="btn main" id="go">DÉCOLLER</button><button class="btn" id="back">Retour</button></div>
 </div></section>
 <section class="screen" id="sEnd"><div class="inner">
@@ -515,13 +515,14 @@ for(const D of DIST)label(D.n,D.x,ground(D.x,D.z)+90,D.z);
 /* ---------- personnages ---------- */
 const SKIN=['#f1c9a5','#d9a57c','#a8724e','#6e4a33','#f6d7bd'];
 const CIVC=['#4a5a7a','#6b4f3a','#3d6b5a','#7a6a4a','#5a4a6b','#8a8a8a','#2f3b4f','#9b6b4a','#35557a','#6a3d3d','#b0a490','#556b2f'];
-const keyOf=p=>[p.coat,p.skin,p.hat,p.glasses,p.bag,p.pants,p.handsUp,p.mask,p.cap].join('|');const STEX=new Map();
+const keyOf=p=>[p.coat,p.skin,p.hat,p.glasses,p.bag,p.pants,p.handsUp,p.mask,p.cap,p.gun,p.aimGun].join('|');const STEX=new Map();
 const SCNV=new Map();function sprTex(p){const k=keyOf(p);if(!STEX.has(k))STEX.set(k,tex(sprCnv(p)));return STEX.get(k)}
 function sprCnv(p){const k=keyOf(p);if(!SCNV.has(k))SCNV.set(k,cnv(48,96,(x)=>{x.translate(24,0);
   x.fillStyle=p.pants;x.fillRect(-7,60,6,36);x.fillRect(1,60,6,36);
   x.fillStyle=p.coat;x.beginPath();x.moveTo(-11,64);x.lineTo(-11,30);x.quadraticCurveTo(-11,22,-4,22);x.lineTo(4,22);x.quadraticCurveTo(11,22,11,30);x.lineTo(11,64);x.fill();
   x.fillStyle=p.coat;if(p.handsUp){x.fillRect(-15,6,5,22);x.fillRect(10,6,5,22);x.fillStyle=p.skin;x.fillRect(-15,1,5,6);x.fillRect(10,1,5,6)}
-  else{x.fillRect(-15,26,5,28);x.fillRect(10,26,5,28);x.fillStyle=p.skin;x.fillRect(-15,53,5,5);x.fillRect(10,53,5,5)}
+  else if(p.aimGun){x.fillRect(-15,26,5,28);x.fillStyle=p.skin;x.fillRect(-15,53,5,5);x.fillStyle=p.coat;x.fillRect(8,25,12,6);x.fillStyle=p.skin;x.fillRect(19,25,4,5);x.fillStyle='#111';x.fillRect(16,21,8,4);x.fillRect(19,24,3,6)}
+  else{x.fillRect(-15,26,5,28);x.fillRect(10,26,5,28);x.fillStyle=p.skin;x.fillRect(-15,53,5,5);x.fillRect(10,53,5,5);if(p.gun){x.fillStyle='#111';x.fillRect(11,56,4,7);x.fillRect(11,61,11,3)}}
   x.fillStyle=p.skin;x.beginPath();x.arc(0,13,8,0,7);x.fill();
   if(p.mask){x.fillStyle='#151515';x.beginPath();x.arc(0,13,8.6,0,7);x.fill();x.fillStyle=p.skin;x.fillRect(-6,10,12,4);x.fillStyle='#000';x.fillRect(-4,11,2,2);x.fillRect(2,11,2,2)}
   if(p.cap){x.fillStyle=p.cap;x.beginPath();x.arc(0,10,8.4,Math.PI,0);x.fill();x.fillRect(0,8,13,3)}
@@ -563,6 +564,11 @@ const MIS=[
  for(const m of MIS){const f=ZF[m.z],D=DIST.find(d=>d.n===m.n);if(f)[m.x,m.zz]=f;else if(D){m.x=D.x;m.zz=D.z}}
  MIS.find(m=>m.z==='Devant la cathédrale Saint-Pierre').r=32}
 MIS.forEach(m=>{m.type=m.type||'solo';m.n0=m.type==='reseau'?3:1;m.ammo=m.type==='reseau'?6:m.type==='otage'?3:3});
+{// toutes les missions solo deviennent des prises d'otages, avec un preneur d'otage armé
+ const KC=['#2b2b2b','#3e4a3a','#4a3b2f','#1f2a44'],OUT=MIS.filter(m=>m.type==='otage'),seen=new Set(OUT.map(m=>m.n));
+ for(const m of MIS)if(m.type!=='otage'&&!seen.has(m.n)){seen.add(m.n);OUT.push({...m,type:'otage',z:m.type==='fenetre'||m.type==='reseau'?'Centre du quartier':m.z,r:m.line?m.r:Math.min(m.r||60,90)})}
+ OUT.forEach((m,i)=>{m.n0=1;m.ammo=3;m.look={coat:KC[i%4],skin:SKIN[i%5],mask:true,pants:'#1d2333',gun:1};m.sig='Cagoule noire, arme à la main. Il se cache derrière son otage. Attends qu\'il se découvre : il se montre surtout quand il te vise.'});
+ MIS.length=0;MIS.push(...OUT)}
 const TITLE={solo:'Individu recherché',otage:'Prise d\'otage',reseau:'Réseau',fenetre:'À la fenêtre'};let left=0;let M=null,mi=0,chars=[],time=0,ammo=0,state='menu',scope=0,yaw=0,pitch=0,shots=0,flying=true,landing=null,recoil=0;
 const POS=new T.Vector3(0,160,120);
 const civ=look=>{let p;do{p={coat:pick(CIVC),skin:pick(SKIN),hat:rnd()<.18,glasses:rnd()<.3,bag:rnd()<.25?pick(['#222','#6b4a2f','#8b0000','#d4a017','#2b6cb0']):null,pants:pick(['#1d2333','#2b2b2b','#3b3b3b','#5a5a5a','#c9b98f','#2b6cb0'])}}
@@ -592,7 +598,7 @@ function start(i){clear();mi=i;M=MIS[i];seed=900+i*71;PAIR=null;
   const SL=M.type==='fenetre'?winSlots(M.x,M.zz,170):[];if(SL.length){const sl=SL;for(let k=sl.length-1;k>0;k--){const j=rint(k+1);[sl[k],sl[j]]=[sl[j],sl[k]]}addWin(1,M.look,sl[0]);for(let k=1;k<Math.min(16,sl.length);k++)addWin(0,null,sl[k]);for(let k=0;k<8;k++)addChar(0)}else
   if(M.type==='otage'){const [x,z]=zonePt(M);PAIR={x,z,amp:.8,hide:0};PAIR.h=addChar(0,{...civ(M.look),handsUp:true},{hostage:1,fixed:1});PAIR.k=addChar(1,M.look,{fixed:1});for(let k=0;k<9;k++)addChar(0)}
   else{for(let k=0;k<14;k++)addChar(0);for(let k=0;k<M.n0;k++)addChar(1,M.look)}
-  left=M.n0;
+  left=M.n0;THR.alert=0;THR.seen=0;THR.aim=0;THR.cd=0;THR.los=0;THR.ok=0;hp=3;$('hurt').style.opacity=0;$('hVbox').hidden=M.type!=='otage';
   time=M.t;ammo=M.ammo;shots=0;flying=true;landing=null;
   const SP=[[-600,800],[700,700],[-900,-600],[-200,1300]],[sx,sz]=SP[i%4];POS.set(sx,190,sz);const dx=M.x-sx,dz=M.zz-sz;yaw=Math.atan2(-dx,-dz);pitch=-.18;
   beam.position.set(M.x,yAt(M.x,M.zz),M.zz);beam.visible=true;
@@ -603,7 +609,7 @@ function ui(){$('vert').hidden=!flying||state!=='play';$('bFly').textContent=fly
   $('hint').textContent=scope?'Joystick droit : viser · Pouce gauche : TIRER':flying?'Joystick gauche : avancer · Joystick droit : tourner · ▲▼ : monter, descendre':'Joystick gauche : marcher · Joystick droit : tourner · Lunette pour viser'}
 function setScope(z){scope=z;$('scope').hidden=!z;$('cross').hidden=!!z;$('bZoom').textContent=z===1?'×12':'×4';CAM.fov=z===2?4.5:z===1?14:65;CAM.updateProjectionMatrix();joy=null;$('joy').hidden=true;
   for(const l of LABELS)l.s.visible=!z;ui()}
-function hud(){$('hA').textContent=ammo;$('hS').textContent=M.z+(M.n0>1?` · encore ${left} agent${left>1?'s':''}`:'');
+function hud(){$('hA').textContent=ammo;$('hV').textContent='♥'.repeat(Math.max(0,hp))+'♡'.repeat(Math.max(0,3-hp));$('hS').textContent=M.z+(M.n0>1?` · encore ${left} agent${left>1?'s':''}`:'');
   const dx=M.x-POS.x,dz=M.zz-POS.z,d=Math.hypot(dx,dz);$('nD').textContent=d<60?'Tu es dans la zone':d>=1000?(d/1000).toFixed(1)+' km':Math.round(d)+' m';
   const b=Math.atan2(-dx,-dz)-yaw;$('nav').querySelector('svg').style.transform=`rotate(${-b*180/Math.PI}deg)`}
 const ray=new T.Raycaster(),CENTER=new T.Vector2(0,0);
@@ -636,10 +642,10 @@ function resolve(c,pt){panic(pt);
   if(c&&c.hostage){state='lost';setTimeout(()=>end(false,'Tu as touché l\'otage. L\'opération est un échec.'),300);return}
   if(c&&!c.target){state='lost';setTimeout(()=>end(false,'Tu as touché un passant. L\'opération est annulée.'),300);return}
   if(c){c.down=1;left--;
-    if(PAIR){PAIR.h.handsUp=false;PAIR.h.fixed=0;PAIR.h.v=3;PAIR.h.goal=zonePt(M);PAIR.h.mesh.material.map=sprTex({...PAIR.h,handsUp:false});PAIR=null}
+    if(PAIR){THR.alert=0;THR.aim=0;PAIR.h.handsUp=false;PAIR.h.fixed=0;PAIR.h.v=3;PAIR.h.goal=zonePt(M);PAIR.h.mesh.material.map=sprTex({...PAIR.h,handsUp:false});PAIR=null}
     if(left<=0){state='won';setTimeout(()=>end(true,M.type==='otage'?'Preneur d\'otage neutralisé. L\'otage est sain et sauf.':M.type==='reseau'?'Les trois agents sont neutralisés.':shots===1?'Neutralisé du premier coup.':`Neutralisé en ${shots} tirs.`),700);return}
     toast(`Touché ! Encore ${left}. Les autres s'enfuient !`);chars.forEach(x=>{if(x.target&&!x.down&&!x.win){x.v=3.4;x.wait=0;x.goal=zonePt(M)}})}
-  else if(PAIR){PAIR.hide=5;toast('Raté ! Il se cache derrière l\'otage.')}
+  else if(PAIR){PAIR.hide=5;alertOn(1.8);toast('Raté ! Il se cache derrière l\'otage… et il va riposter !')}
   else{chars.forEach(x=>{if(x.target&&!x.down){if(x.win){x.peek=-4}else{x.v=3.2;x.wait=0;x.goal=zonePt(M)}}});toast(M.type==='fenetre'?'Raté ! Il s\'est écarté de la fenêtre.':'Raté ! La cible a bougé.')}
   hud();if(ammo<=0&&left>0)setTimeout(()=>{if(state==='play')end(false,'Plus de munitions. '+(M.type==='otage'?'Le preneur d\'otage s\'est enfui.':'Les cibles se sont enfuies.'))},700)}
 function end(win,why){if(DUEL&&M&&M.type==='duel')return;state='end';vUp=vDown=0;['hud','act','hint','scope','cross','nav','joy','toast','vert'].forEach(id=>$(id).hidden=true);CAM.fov=65;CAM.updateProjectionMatrix();beam.visible=false;LABELS.forEach(l=>l.s.visible=true);
@@ -667,6 +673,31 @@ function move(dt,t){let mx=0,mz=0;
     if(landing==null){const g=surf(POS.x,POS.z)+EYE;POS.y+=(g-POS.y)*Math.min(1,dt*(g<POS.y?4:12))}}
   CAM.position.set(POS.x,POS.y+(flying||scope?0:Math.sin(bob)*.05),POS.z)}
 
+/* ---------- le preneur d'otage riposte ---------- */
+const THR={alert:0,seen:0,aim:0,cd:0,los:0,ok:0},eray=new T.Raycaster();let hp=3;
+const mflash=new T.Sprite(new T.SpriteMaterial({map:tex(cnv(64,64,x=>{const g=x.createRadialGradient(32,32,1,32,32,30);g.addColorStop(0,'#fffbe0');g.addColorStop(.35,'#ffc63acc');g.addColorStop(1,'#ff6a0000');x.fillStyle=g;x.fillRect(0,0,64,64)})),transparent:true,depthWrite:false,depthTest:false}));mflash.visible=false;mflash.scale.set(1.4,1.4,1);S.add(mflash);let mfT=0;
+function alertOn(cd){if(!PAIR)return;if(THR.alert<=0&&cd==null){toast('⚠ Il t\'a repéré !');THR.cd=.8}THR.alert=14;if(cd!=null)THR.cd=Math.min(THR.cd>0?THR.cd:9,cd)}
+function gunPose(on){const k=PAIR&&PAIR.k;if(!k||k.fallen)return;k.aimGun=on?1:0;k.mesh.material.map=sprTex(k);k.mesh.material.needsUpdate=true}
+function seesMe(){const k=PAIR.k,from=new T.Vector3(PAIR.x,yAt(PAIR.x,PAIR.z)+1.6,PAIR.z),to=CAM.position.clone(),d=from.distanceTo(to);
+  eray.set(from,to.sub(from).normalize());eray.far=Math.max(1,d-1.5);return eray.intersectObjects(BUILD).length===0}
+function enemyTick(dt){if(!PAIR||!M||M.type!=='otage'||PAIR.k.fallen)return;
+  const d=Math.hypot(POS.x-PAIR.x,POS.z-PAIR.z,POS.y-yAt(PAIR.x,PAIR.z));
+  if((THR.los-=dt)<=0){THR.los=.4;THR.ok=d<650&&seesMe()}
+  // il te repère si tu es trop près et à découvert
+  if(THR.ok&&d<(flying?120:90)){THR.seen+=dt;if(THR.seen>1.2)alertOn()}else THR.seen=Math.max(0,THR.seen-dt*.5);
+  if(THR.alert<=0)return;
+  if(THR.ok&&d<500)THR.alert=14;THR.alert-=dt;// une fois alerté, il tire tant qu'il te voit
+  if(THR.alert<=0){if(THR.aim>0){THR.aim=0;gunPose(0)}toast('Il t\'a perdu de vue.');return}
+  if(THR.aim>0){THR.aim-=dt;if(THR.aim<=0){gunPose(0);enemyShot(d);THR.cd=2.6+rnd()*1.6}return}
+  if((THR.cd-=dt)<=0){if(d>500){THR.cd=1;return}THR.aim=1.6;PAIR.hide=0;gunPose(1);toast('⚠ IL TE VISE !');sfx('click')}}
+function enemyShot(d){mflash.position.set(PAIR.k.mesh.position.x,PAIR.k.mesh.position.y+.35,PAIR.k.mesh.position.z);mflash.visible=true;mfT=.12;sfx('eshot');
+  let p=Math.max(.2,Math.min(.8,.85-d/450));if(flying)p*=.5;else if(!scope)p*=.85;if(!THR.ok)p=0;
+  if(rnd()<p){hp--;hud();const h=$('hurt');h.style.transition='none';h.style.opacity=1;void h.offsetWidth;h.style.transition='opacity .9s';h.style.opacity=0;recoil=Math.max(recoil,1.6);
+    try{navigator.vibrate&&navigator.vibrate([80,40,120])}catch(e){}sfx('ouch');
+    if(hp<=0){state='lost';setTimeout(()=>end(false,'Le preneur d\'otage t\'a touché. Tu es hors de combat.'),500);return}
+    toast(`Tu es touché ! Encore ${hp} vie${hp>1?'s':''}. Tire-le pendant qu'il se montre !`)}
+  else toast(THR.ok?'Il t\'a raté de peu !':'Sa balle frappe le mur devant toi.')}
+
 /* ---------- boucle ---------- */
 let last=0,rngT=0;
 let fpsA=60,fpsT=0;
@@ -676,12 +707,13 @@ function loop(now){requestAnimationFrame(loop);const t=now/1000,rdt=Math.min(.05
   if(state==='play'||state==='bullet'){
     for(const c of chars)if(c.win&&!c.down){c.peek+=dt;const cyc=c.peek%9;c.mesh.visible=c.peek>=0&&cyc<6.5}
     for(const c of chars)if(c.panic>0&&(c.panic-=dt)<=0&&!c.target){c.v=1+rnd()*.6;c.handsUp=false;c.mesh.material.map=sprTex(c);c.mesh.material.needsUpdate=true}
-    if(PAIR){const P=PAIR;if(P.hide>0)P.hide-=dt;const A=P.hide>0?.15:.95,dx=POS.x-P.x,dz=POS.z-P.z,l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l,s=A*Math.sin(t*.9)*Math.min(1,1.4*Math.abs(Math.sin(t*.37))+.25);
+    if(PAIR){const P=PAIR;if(P.hide>0)P.hide-=dt;const A=THR.aim>0?1.25:P.hide>0?.15:.95,dx=POS.x-P.x,dz=POS.z-P.z,l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l,s=A*Math.sin(t*.9)*Math.min(1,1.4*Math.abs(Math.sin(t*.37))+.25);
       const y=yAt(P.x,P.z)+.95;P.h.mesh.position.set(P.x+ux*.35,y,P.z+uz*.35);if(!P.k.fallen)P.k.mesh.position.set(P.x-ux*.35-uz*s,y+.06,P.z-uz*.35+ux*s);P.k.x=P.x;P.k.z=P.z}
     for(const c of chars){if(c.down||c.fixed||c.fallen)continue;if(c.wait>0){c.wait-=dt}else{const dx=c.goal[0]-c.x,dz=c.goal[1]-c.z,d=Math.hypot(dx,dz);if(d<.5){c.goal=zonePt(M);c.wait=c.panic>0?0:1+rnd()*5;if(c.target&&!(c.panic>0))c.v=1+rnd()*.6}else{const s=Math.min(d,c.v*dt);c.x+=dx/d*s;c.z+=dz/d*s}}posC(c,t)}
-    if(state==='play')hud()}
+    if(state==='play'){enemyTick(dt);hud()}}
+  if(mfT>0&&(mfT-=rdt)<=0)mflash.visible=false;
   for(const f of TRAF)f(dt,t);move(dt,t);recoil*=Math.pow(.02,dt);
-  CAM.rotation.set(pitch+recoil*CAM.fov*Math.PI/180*.25,yaw,0);if(BUL)bulletCam(rdt);
+  {const sw=scope&&!BUL?CAM.fov*Math.PI/180*.012:0;CAM.rotation.set(pitch+recoil*CAM.fov*Math.PI/180*.25+sw*Math.sin(t*1.1),yaw+sw*.8*Math.sin(t*.7+1),0)}if(BUL)bulletCam(rdt);
   sun.position.copy(POS).addScaledVector(SUND,1800);sun.target.position.copy(POS);
   if(jet){const J=jet.userData;for(let i=0;i<J.ph.length;i++){const p=J.ph[i];p[0]=(p[0]+dt*.3)%1;const u=p[0],y=145*4*u*(1-u)*(.9+p[2]*.1),r=u>.5?(u-.5)*2*(10+p[2]*22):p[2]*1.6;J.pos[i*3]=J.x+Math.cos(p[1])*r+(u>.5?(u-.5)*26:0);J.pos[i*3+1]=y+1;J.pos[i*3+2]=J.z+Math.sin(p[1])*r}jet.geometry.attributes.position.needsUpdate=true;J.core.scale.set(1+.06*Math.sin(t*3),1+.02*Math.sin(t*1.7),1+.06*Math.cos(t*3))}
   if(beam.visible)beam.material.opacity=Math.hypot(beam.position.x-POS.x,beam.position.z-POS.z)<120?0:.16+.06*Math.sin(t*3);
@@ -695,12 +727,12 @@ view.addEventListener('pointerdown',e=>{if(state!=='play')return;view.setPointer
   if(!look)look={id:e.pointerId,x:e.clientX,y:e.clientY}});
 view.addEventListener('pointermove',e=>{
   if(joy&&e.pointerId===joy.id){let dx=e.clientX-joy.x,dy=e.clientY-joy.y;const d=Math.hypot(dx,dy),r=50;if(d>r){dx*=r/d;dy*=r/d}joy.dx=dx/r;joy.dy=dy/r;$('knob').style.transform=`translate(${dx}px,${dy}px)`;return}
-  if(look&&e.pointerId===look.id){const k=CAM.fov*Math.PI/180/innerHeight*(scope?1:1.4);yaw+=(e.clientX-look.x)*k;pitch+=(e.clientY-look.y)*k;look.x=e.clientX;look.y=e.clientY;pitch=Math.max(-1.45,Math.min(1.3,pitch))}});
+  if(look&&e.pointerId===look.id){const k=CAM.fov*Math.PI/180/innerHeight*(scope?.45:.75);yaw+=(e.clientX-look.x)*k;pitch+=(e.clientY-look.y)*k;look.x=e.clientX;look.y=e.clientY;pitch=Math.max(-1.45,Math.min(1.3,pitch))}});
 const up=e=>{if(joy&&e.pointerId===joy.id){joy=null;$('joy').hidden=true}if(look&&e.pointerId===look.id)look=null};
 view.addEventListener('pointerup',up);view.addEventListener('pointercancel',up);
 const hold=(id,on,off)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();on();b.classList.add('on')});for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>{off();b.classList.remove('on')})};
 // deux joysticks fixes (bouger à gauche, viser à droite) et un gros bouton TIRER qui marche même pendant qu'on vise
-let aim=null;
+let aim=null,aimV={x:0,y:0};
 function stick(el,onMove,onEnd){let id=null,cx=0,cy=0;const kn=el.querySelector('.knob');
   const mvH=e=>{let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy),r=52;if(d>r){dx*=r/d;dy*=r/d}kn.style.transform=`translate(${dx}px,${dy}px)`;onMove(dx/r,dy/r)};
   el.addEventListener('pointerdown',e=>{if(id!==null)return;e.preventDefault();e.stopPropagation();id=e.pointerId;try{el.setPointerCapture(id)}catch(_){}const b=el.getBoundingClientRect();cx=b.left+b.width/2;cy=b.top+b.height/2;$('hint').hidden=true;mvH(e)});
@@ -713,14 +745,15 @@ for(const ev of['pointerup','pointercancel','pointerleave'])$('bFire2').addEvent
 let stVis='';
 TRAF.push(dt=>{const pl=state==='play'||state==='bullet',v=(pl?1:0)+''+(scope?1:0)+state;
   if(v!==stVis){stVis=v;$('stR').hidden=!pl;$('stL').hidden=!pl||!!scope;$('bFire2').hidden=state!=='play'||!scope;$('bFire').hidden=true;if(!pl||scope){joy=null}}
-  if(aim&&state==='play'){const sp=2.6*Math.pow(CAM.fov/65,.85)*dt,cv=a=>Math.sign(a)*a*a;yaw-=cv(aim.x)*sp;pitch=Math.max(-1.45,Math.min(1.3,pitch-cv(aim.y)*sp))}});
+  {const tx=aim&&state==='play'?aim.x*aim.x*aim.x:0,ty=aim&&state==='play'?aim.y*aim.y*aim.y:0,r=Math.min(1,dt*(aim?3.5:9));aimV.x+=(tx-aimV.x)*r;aimV.y+=(ty-aimV.y)*r;
+   if(state==='play'&&(Math.abs(aimV.x)>1e-4||Math.abs(aimV.y)>1e-4)){const sp=1.05*Math.pow(CAM.fov/65,.9)*dt;yaw-=aimV.x*sp;pitch=Math.max(-1.45,Math.min(1.3,pitch-aimV.y*sp))}}});
 hold('bUp',()=>vUp=1,()=>vUp=0);hold('bDown',()=>vDown=1,()=>vDown=0);
 $('bTurbo').onclick=()=>{turbo=turbo?0:1;$('bTurbo').classList.toggle('on',!!turbo)};
 $('bFly').onclick=()=>{sfx('click');flying?land():takeoff()};$('bScope').onclick=()=>{sfx('click');if(!flying&&landing==null)setScope(1)};
 $('bZoom').onclick=()=>{sfx('click');setScope(scope===1?2:1)};$('bFire').onclick=fire;
 addEventListener('keydown',e=>{if(state!=='play')return;const k=e.key.toLowerCase();keys[k]=1;
   if(k===' '){e.preventDefault();if(scope)fire()}if(k==='l')flying?land():takeoff();if(k==='f'&&!flying)setScope(scope?0:1);if(k==='escape')setScope(0);if(k==='z'&&scope)setScope(scope===1?2:1);
-  const r=CAM.fov*Math.PI/180*.05;if(k==='arrowleft')yaw+=r;if(k==='arrowright')yaw-=r});
+  const r=CAM.fov*Math.PI/180*.025;if(k==='arrowleft')yaw+=r;if(k==='arrowright')yaw-=r});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 document.addEventListener('visibilitychange',()=>{last=0;keys={}});
 // sortir de la lunette en touchant le bouton Lunette n'existe pas : bouton Sortir via ×
@@ -732,6 +765,9 @@ let AC=null;
 function sfx(k){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
   if(k==='shot'){const b=AC.createBuffer(1,AC.sampleRate*.6,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,4);
     const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(2400,t);f.frequency.exponentialRampToValueAtTime(300,t+.5);s.buffer=b;g.gain.value=.6;s.connect(f).connect(g).connect(AC.destination);s.start()}
+  else if(k==='eshot'){const b=AC.createBuffer(1,AC.sampleRate*.35,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,5);
+    const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=1100;s.buffer=b;g.gain.value=.45;s.connect(f).connect(g).connect(AC.destination);s.start()}
+  else if(k==='ouch'){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(60,t+.3);g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.36)}
   else{const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(k==='hit'?520:320,t);o.frequency.exponentialRampToValueAtTime(k==='hit'?880:320,t+.12);g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.2)}}catch(e){}}
 
 /* ---------- multijoueur : 1 contre 1 ou 2 contre 2 (chasseurs / chassés) ---------- */
@@ -776,7 +812,7 @@ function duelWatch(){if(!DUEL)return;const P=players();
   if(ME.role==='hider'&&!ME.out&&TL.hits.has(ME.id)){ME.out=1;ME.why='hit';pres();duelOut('Touché ! Un chasseur t\'a repéré dans la foule.')}
   if(TL.res)duelFinal(TL.res)}
 function duelStart(go,zi){const [zn,zx,zz]=DZONES[zi];clear();seed=DUEL.seed+zi;
-  M={type:'duel',n:zn,z:'Duel',x:zx,zz,r:200,look:ME.look,n0:1,ammo:3};
+  $('hVbox').hidden=true;M={type:'duel',n:zn,z:'Duel',x:zx,zz,r:200,look:ME.look,n0:1,ammo:3};
   DUEL.roster=players().map(p=>({id:p.id,role:p.role}));DUEL.final=null;DUEL.chars=new Map();DUEL.marks=new Map();ME.hits=[];ME.out=0;ME.why='';ME.shots=0;
   const npc=[];for(let i=0;i<50;i++){const pts=[];for(let k=0;k<4;k++)pts.push(zonePt(M));const p=addChar(0,civ(null),{fixed:1,det:1,pts,sp:1+rnd()*.5,off:rnd()*500});npc.push(p);p.mesh.position.set(pts[0][0],yAt(pts[0][0],pts[0][1])+.95,pts[0][1])}
   DUEL.npc=npc;DUEL.lastShots=0;time=300;ammo=3;shots=0;left=1;
@@ -832,12 +868,12 @@ $('dZones').onclick=e=>{const b=e.target.closest('button');if(!b||chef()!==ME)re
 $('dReady').onclick=()=>{if(!ME.role)return;ME.ready=ME.ready?0:1;ME.go=0;ME.look=civ(null);pres();duelLobby()};
 
 /* ---------- écrans ---------- */
-function load(){try{return JSON.parse(localStorage.getItem('gesniper-prog'))||[]}catch(e){return[]}}
-function save(p){try{localStorage.setItem('gesniper-prog',JSON.stringify(p))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem('gesniper-prog2'))||[]}catch(e){return[]}}
+function save(p){try{localStorage.setItem('gesniper-prog2',JSON.stringify(p))}catch(e){}}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='sMenu'){state='menu';menu();clear();beam.visible=false}}
 function menu(){const p=load();$('misList').innerHTML=MIS.map((m,i)=>{const open=true;return `<button class="mis" data-i="${i}"${open?'':' disabled'}><span class="n">${i+1}</span><span><b>${m.n}</b><br><span class="mut" style="font-size:14px">${TITLE[m.type]}${m.type==='reseau'?' · 3 agents':''} · ${m.z}</span></span><span class="s">${p[i]?'★'.repeat(p[i])+'☆'.repeat(3-p[i]):''}</span></button>`}).join('')}
 function brief(i){state='brief';mi=i;const m=MIS[i];$('bK').textContent='MISSION '+(i+1)+' · '+m.z.toUpperCase();$('bT').textContent=TITLE[m.type]+' : '+m.n;
-  $('bD').textContent=(m.type==='fenetre'?`Un guetteur du réseau surveille le quartier depuis un appartement, ${m.n}. Pose-toi sur un toit en face et fouille les fenêtres à la lunette.`:m.type==='otage'?`Un agent retient un passant en otage · ${m.z}. Il bouge sans arrêt derrière lui. Tire seulement quand il se découvre : toucher l'otage, c'est l'échec.`:m.type==='reseau'?`Trois agents du réseau se sont donné rendez-vous · ${m.z}. Dès que tu en touches un, les autres s'enfuient.`:`Un agent du réseau a été repéré · ${m.z}. Identifie-le dans la foule.`)+` Pas de limite de temps : ${m.ammo} balles.`;
+  $('bD').textContent=(m.type==='fenetre'?`Un guetteur du réseau surveille le quartier depuis un appartement, ${m.n}. Pose-toi sur un toit en face et fouille les fenêtres à la lunette.`:m.type==='otage'?`Un agent retient un passant en otage · ${m.z}. Il bouge sans arrêt derrière lui. Tire seulement quand il se découvre : toucher l'otage, c'est l'échec. Il est armé : s'il te repère ou si tu le rates, il te tire dessus.`:m.type==='reseau'?`Trois agents du réseau se sont donné rendez-vous · ${m.z}. Dès que tu en touches un, les autres s'enfuient.`:`Un agent du réseau a été repéré · ${m.z}. Identifie-le dans la foule.`)+` Pas de limite de temps : ${m.ammo} balles.`;
   $('bSig').textContent=m.sig;$('bTag').textContent=m.type==='otage'?'PRENEUR D\'OTAGE':m.type==='reseau'?'AGENTS × 3':m.type==='fenetre'?'GUETTEUR':'RECHERCHÉ';portrait(m.look);show('sBrief')}
 $('misList').onclick=e=>{const b=e.target.closest('.mis');if(b&&!b.disabled){sfx('click');brief(+b.dataset.i)}};
 $('go').onclick=()=>start(mi);$('back').onclick=()=>show('sMenu');$('eRetry').onclick=()=>{if(DUEL){$('eRetry').textContent='Rejouer';show('sDuel');duelLobby()}else start(mi)};$('eMenu').onclick=()=>{if(DUEL){duelLeave();$('eRetry').textContent='Rejouer'}show('sMenu')};$('eNext').onclick=()=>brief(mi+1);
